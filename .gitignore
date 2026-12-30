@@ -1,0 +1,21 @@
+# Build & binary artifacts
+build/
+kernel.bin
+zervok.iso
+disk.img
+iso/boot/kernel.bin
+*.o
+*.bin
+*.iso
+*.img
+
+# Local tools, env & temp files
+.codegraph/
+.env
+.env.local
+*.tmp
+*.log
+
+# Local template & pending rebrand docs (not yet committed)
+PROJECT_INIT_BLUEPRINT.md
+BRAND_GUIDELINES.md
