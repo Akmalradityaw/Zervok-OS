@@ -1,0 +1,99 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [ main, develop ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: "Git tag or ref to build and publish (e.g. v1.0.0)"
+        required: true
+        type: string
+
+jobs:
+  build:
+    name: Build Check
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm gcc gcc-multilib binutils grub-pc-bin grub-common xorriso make
+
+      - name: Build kernel and ISO
+        run: make clean && make
+
+      - name: Verify build artifacts
+        run: |
+          test -f kernel.bin
+          iso_file="$(ls -1 *.iso 2>/dev/null | head -n 1 || true)"
+          test -n "$iso_file"
+          for bin in hello.bin app.bin note.bin fault.bin calc.bin; do
+            test -f "build/$bin"
+          done
+          ls -lh kernel.bin "$iso_file" build/*.bin
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout target ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_ref || github.ref }}
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm gcc gcc-multilib binutils grub-pc-bin grub-common xorriso make
+
+      - name: Build kernel and ISO
+        run: make clean && make
+
+      - name: Package release artifacts and checksums
+        env:
+          REL_TAG: ${{ inputs.target_ref || github.ref_name }}
+        run: |
+          mkdir -p release_out stage_pkg
+          iso_file=""
+          for f in *.iso; do
+            if [ -f "$f" ]; then
+              iso_file="$f"
+              cp "$f" release_out/
+              cp "$f" stage_pkg/
+            fi
+          done
+          [ -f kernel.bin ] && cp kernel.bin stage_pkg/
+          [ -f disk.img ] && cp disk.img stage_pkg/
+          if [ -d build ]; then
+            mkdir -p stage_pkg/build
+            for f in build/*.bin; do
+              [ -f "$f" ] && cp "$f" stage_pkg/build/
+            done
+          fi
+          [ -f README.md ] && cp README.md stage_pkg/
+          [ -f LICENSE ] && cp LICENSE stage_pkg/
+          tar -czf "release_out/zervok-os-${REL_TAG}.tar.gz" -C stage_pkg .
+          (cd release_out && sha256sum * > SHA256SUMS.txt)
+          ls -lh release_out/
+          cat release_out/SHA256SUMS.txt
+
+      - name: Upload release to GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.target_ref || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            release_out/*
