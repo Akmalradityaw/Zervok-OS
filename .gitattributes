@@ -1,0 +1,26 @@
+* text=auto eol=lf
+
+# Source code & build config
+*.c text eol=lf
+*.h text eol=lf
+*.asm text eol=lf
+*.ld text eol=lf
+*.cfg text eol=lf
+Makefile text eol=lf
+
+# Documentation, config & vector assets
+*.md text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.svg text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.editorconfig text eol=lf
+
+# Binary files
+*.bin binary
+*.iso binary
+*.img binary
+*.png binary
+*.o binary

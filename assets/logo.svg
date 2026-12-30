@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 266 245" width="266" height="245" role="img" aria-label="Logo">
+  <rect width="266" height="245" fill="#111114"/>
+  <!-- Top-left bracket + left diagonal + bottom-left bracket -->
+  <path fill="#5F6372" d="M34,20 H124 V39 H53 V94 H124 L53,165 V205 H124 V224 H34 V158 L80,112 H34 Z"/>
+  <!-- Top-right bracket -->
+  <path fill="#5F6372" d="M143,20 H233 V112 H181 L214,79 V39 H143 Z"/>
+  <!-- Bottom-right bracket -->
+  <path fill="#5F6372" d="M214,132 H233 V224 H143 V205 H214 Z"/>
+  <!-- Center Z -->
+  <path fill="#5F6372" d="M72,58 H195 V75 L103,167 H195 V186 H72 V169 L164,77 H72 Z"/>
+  <!-- Accent bar -->
+  <rect x="155" y="132" width="41" height="17" fill="#A3E635"/>
+</svg>
